@@ -5,18 +5,22 @@
       "id": "local-idol-context-9120",
       "version": "9.12.0",
       "publishedAt": "2026-11-30T07:21:17+07:00",
-      "releaseStatus": "packaged",
+      "releaseStatus": "released",
       "releasedAt": null,
       "title": "Quê nhà gần gũi hơn, sân khấu rõ ràng hơn",
       "summary": "Xuất thân ở Tây Ninh hợp bối cảnh địa phương hơn; con đường thực tập và ra mắt nhóm có kế hoạch, đội hình và thành tích dễ theo dõi.",
-      "tags": ["Tính năng", "Sửa lỗi"],
+      "tags": [
+        "Tính năng",
+        "Sửa lỗi"
+      ],
       "details": [
         "Nhân vật sinh ở khu vực Tây Ninh cũ có thể lớn lên trong gia đình theo đạo Cao Đài; nhà ở được chọn theo địa bàn và thời kỳ, không còn gán căn hộ chung cư cho nơi này.",
         "Trước khi ra mắt, thực tập sinh có thể xem và chọn dự án nhóm dự kiến, số thành viên, năm ra mắt và học phí đào tạo ước tính. Suất debut vẫn phụ thuộc kết quả luyện tập.",
         "Nhóm mới luôn có đủ thành viên, kể cả khi danh sách thực tập sinh cũ bị thiếu. Nhóm một người trong bản lưu cũ được bổ sung đội hình khi tiếp tục chơi.",
         "Lần phát hành album và quảng bá nhóm ghi rõ số fan tăng hoặc giảm. Fan solo được theo dõi riêng; mục Biến động người hâm mộ lưu nguyên nhân tăng giảm. Mức nổi tiếng cá nhân giảm chậm và có thể giữ khi vừa phát hành sản phẩm.",
         "Sản phẩm âm nhạc ghi đỉnh hạng và số tuần trên các bảng phù hợp với quốc gia, thời kỳ; thành tích quốc tế tăng độ nổi tiếng quốc tế. Nghệ sĩ Hàn có thể đạt Melon số một, RAK/PAK và cúp tuần như Inkigayo khi bài hát đủ nổi bật."
-      ]
+      ],
+      "correctedAt": "2026-11-30T00:44:06.371Z"
     },
     {
       "id": "festival-trainee-9119",

@@ -1,4 +1,4 @@
-## 9.12.0 — Bối cảnh địa phương và sự nghiệp ca sĩ (đã đóng gói, chờ chủ dự án phát hành)
+## 9.12.0 — Bối cảnh địa phương và sự nghiệp ca sĩ
 
 - Tây Ninh cũ có trọng số gia đình theo đạo Cao Đài riêng; nhà ở đô thị chọn theo địa bàn và thời kỳ, tránh căn hộ chung cư tại Tây Ninh.
 - Thực tập sinh có thể chọn dự án debut hư cấu, xem năm dự kiến, quy mô nhóm và học phí đào tạo ước tính. Suất debut vẫn phụ thuộc đánh giá.
