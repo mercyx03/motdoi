@@ -476,3 +476,7 @@ Theo yêu cầu mới của chủ dự án: cổ phần công ty gia đình ng�
 ### GĐ6 — 9.11.9
 
 Còn regression toàn bộ mã cuối và theo dõi cân bằng suất debut trên nhiều đời chơi thực tế.
+
+### GĐ6 — 9.12.0
+
+Còn regression toàn bộ mã cuối; đối chiếu tần suất Cao Đài và nhà ở với dữ liệu từng địa bàn qua các thời kỳ, theo dõi cân bằng dự án debut, lượng fan và bảng xếp hạng qua nhiều đời chơi thật. Cần thử bản lưu người chơi có nhóm một thành viên trên thiết bị thật và xác minh binding REVIEWS_DB của Pages trước nghiệm thu Production.

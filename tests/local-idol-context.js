@@ -1,0 +1,52 @@
+'use strict';
+const assert = require('assert');
+const { gameContext } = require('./hardcore-isolation');
+const G = gameContext(), E = G.E, I = E.IDOL155, L = E.LIFE138, M = E.IDOL990;
+let checks = 0;
+function ok(value, message) { assert(value, message); checks++; }
+const tayNinh = [], hcm = [];
+for (let i = 0; i < 160; i++) {
+  tayNinh.push(E.createLife({ mode: 'vn', variant: '63', oldProv: 'Tây Ninh', urban: true, year: 2000, seed: 12000 + i }));
+  hcm.push(E.createLife({ mode: 'vn', variant: '63', oldProv: 'TP. Hồ Chí Minh', urban: true, year: 2000, seed: 13000 + i }));
+}
+ok(tayNinh.filter(l => l.religion === 'Cao Đài').length > 35, 'Cao Đài hiện rõ ở Tây Ninh qua nhiều lượt sinh');
+ok(tayNinh.every(l => l.houseType !== 'căn hộ chung cư'), 'nhân vật sinh ở Tây Ninh không bị gán căn hộ chung cư');
+ok(hcm.some(l => l.houseType === 'căn hộ chung cư'), 'đô thị lớn vẫn có căn hộ chung cư');
+
+const l = E.createLife({ mode: 'vn', year: 1998, seed: 99012 });
+l.age = 18; l.school = null; l.pending = []; l.st.hea = 90;
+L.skill(l, 'sing').level = 90; L.skill(l, 'dance').level = 90;
+L.state(l).agency = { name: 'Aurora Entertainment', code: 'KR', status: 'offer', years: 0, started: 18 };
+let d = E.DEC.project139.make(l, () => .5); d.manual = true; l.pending = [d];
+ok(d.data.keys.length === 3 && d.text.includes('Chi phí đào tạo'), 'ba dự án và ước tính chi phí hiện trước khi chọn');
+E.resolve(l, '0');
+const plan = L.state(l).agency.project139;
+ok(plan && plan.name === 'ASTRA' && plan.year === 2018 && plan.size === 6, 'dự án lưu năm và đội hình dự kiến');
+L.state(l).agency.status = 'debut';
+I.formGroup(l, () => .5, () => {}, 'agency', true);
+ok(I.S(l).group.members.length === 5 && I.S(l).group.name === 'ASTRA', 'debut dự án có đủ sáu người kể cả nhân vật');
+ok(new Set(I.S(l).group.members).size === 5, 'đồng đội không trùng tên');
+I.S(l).group.members = [];
+M.grp(l);
+ok(I.S(l).group.members.length === 5, 'bản lưu nhóm một người được bổ sung đội hình');
+l.age = 20;
+I.S(l).group.albums = [{ age: l.age, q: 1.2, title: 'Đĩa đầu' }];
+I.S(l).group.fandom = 2e6; l.fame = 4e6;
+const logs = [];
+const chart = M.chartsYear(l, () => .95, (t) => logs.push(t));
+ok(chart && chart.domestic.some(x => x.name === 'Melon' && x.rank === 1), 'sản phẩm Hàn có Melon hạng 1');
+ok(chart.shows.some(x => x.name === 'Inkigayo') && chart.crown, 'cúp tuần và RAK/PAK gắn với đợt phát hành mạnh');
+ok(chart.international.some(x => /Spotify Global/.test(x.name)) && M.S(l).intl > 0, 'bảng toàn cầu làm tăng độ nổi tiếng quốc tế');
+ok(logs.some(t => /Độ nổi tiếng trong nước/.test(t)), 'nhật ký giải thích thành tích và độ nổi tiếng');
+ok(E.DEC.charts990.make(l, () => .5).text.includes('Melon #1'), 'màn tra cứu hiển thị đỉnh hạng đã lưu');
+M.recordFan(l, -120, 'Khán giả phản ứng với ca khúc');
+ok(E.DEC.fans990.make(l, () => .5).text.includes('Khán giả phản ứng với ca khúc'), 'màn tra cứu fan cho biết lý do giảm');
+ok(M.chartsYear(l, () => .95, () => {}) === null, 'không tính bảng xếp hạng hai lần trong một năm');
+const direct = E.createLife({ mode: 'vn', seed: 99013, year: 1995 });
+direct.age = 22; direct.school = null; direct.pending = [];
+L.state(direct).agency = { name: 'Blue Stage Studios', code: 'US', status: 'debut', project139: { name: 'VERSE', size: 4, year: 2017 } };
+const syncDebut = E.HOOKS.year.find(fn => String(fn).includes("'Đội hình '") && String(fn).includes('E.IDOL155.formGroup'));
+ok(syncDebut, 'luồng audition quốc tế có bước đồng bộ debut nhóm');
+syncDebut(direct, () => .5, () => {});
+ok(I.S(direct).group.members.length === 3 && I.S(direct).group.name === 'VERSE', 'debut trực tiếp sau audition cũng có đủ đồng đội');
+console.log('PASS local-idol-context: ' + checks + ' kiểm tra');

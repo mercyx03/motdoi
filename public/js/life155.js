@@ -131,9 +131,30 @@
   // 9.8.7: vị trí chính đòi hỏi kỹ năng cao hơn nhưng được chú ý nhiều hơn; vị trí dẫn/phụ dễ đảm nhận, ít đất diễn hơn.
   function posFit(l, k) { var sing = lv(l, 'sing'), dance = lv(l, 'dance'), rap = Math.max(lv(l, 'rap'), lv(l, 'sing') * 0.7 + lv(l, 'acting') * 0.3); return { vocal: sing, leadVocal: Math.min(100, sing * 0.8 + dance * 0.2 + 8), subVocal: Math.min(100, sing * 0.6 + dance * 0.3 + 15), dance: dance, leadDance: Math.min(100, dance * 0.8 + sing * 0.2 + 8), rap: rap, leadRap: Math.min(100, rap * 0.85 + 8), center: (sing + dance) / 2 * 0.6 + looks(l) * 0.4, visual: looks(l) * 0.6 + lv(l, 'acting') * 0.4, leader: ((l.st && l.st.soc) || 50) }[k]; }
   var GROUPS = ['NOVA', 'ASTRA', 'LUMEN', 'ORBIT', 'HALO', 'PRISM', 'ECHO', 'VERSE'];
+  function completeMembers(l, seed, names, size) {
+    var rr = seeded(seed), used = {}, out = [];
+    used[l.name] = true;
+    (names || []).forEach(function (n) { if (n && !used[n]) { used[n] = true; out.push(n); } });
+    for (var i = 0; out.length < size - 1 && i < 60; i++) {
+      var n = H.stranger(l, rr, l.sex);
+      if (n && !used[n]) { used[n] = true; out.push(n); }
+    }
+    while (out.length < size - 1) out.push('Thành viên ' + (out.length + 2));
+    return out;
+  }
+  function repairGroup(l) {
+    var s = S(l), g = s.group;
+    if (g && !g.disbanded && (!Array.isArray(g.members) || !g.members.length)) {
+      var target = U.clamp(Number(g.size) || Number(agency(l) && agency(l).project139 && agency(l).project139.size) || 5, 3, 8);
+      g.members = completeMembers(l, l.id + ':repairGroup:' + g.debutAge, g.members, target);
+      g.size = g.members.length + 1;
+    }
+    return g;
+  }
   function formGroup(l, r, log, how, later, finalists) {
-    var s = S(l), rr = seeded(l.id + ':grp' + yr(l)), size = finalists ? finalists.length + 1 : ri(rr, 4, 7), mates = (finalists || s.peers || []).filter(function (p) { return !p.out; }).sort(function (a, b) { return b.skill - a.skill; }).slice(0, size - 1);
-    s.group = { name: pick(rr, GROUPS) + (how === 'survival' ? ' (nhóm dự án)' : ''), members: mates.map(function (p) { return p.name; }), position: null, debutAge: l.age, fandom: 0, albums: [], wins: 0, project: how === 'survival', until: how === 'survival' ? l.age + 3 : null };
+    var s = S(l), rr = seeded(l.id + ':grp' + yr(l)), plan = agency(l) && agency(l).project139, size = finalists ? Math.max(3, finalists.length + 1) : plan && how === 'agency' ? plan.size : ri(rr, 4, 7), mates = (finalists || s.peers || []).filter(function (p) { return !p.out; }).sort(function (a, b) { return b.skill - a.skill; }).slice(0, size - 1);
+    var members = completeMembers(l, l.id + ':members:' + yr(l), mates.map(function (p) { return p.name; }), size);
+    s.group = { name: (plan && how === 'agency' ? plan.name : pick(rr, GROUPS)) + (how === 'survival' ? ' (nhóm dự án)' : ''), members: members, size: size, position: null, debutAge: l.age, fandom: 0, albums: [], wins: 0, project: how === 'survival', until: how === 'survival' ? l.age + 3 : null };
     s.stage = 'debut'; var a = agency(l); if (a) a.status = 'debut';
     if (!l.job || l.job.id !== 'ca_si') E.startJob(l, 'ca_si', rr, function () { }, true);
     if (later) H.sched(l, 'debut155', 1, { step: 'pos' }); else X.next(l, 'debut155', r, { step: 'pos' }, { manual: s.manual !== false });
@@ -150,6 +171,7 @@
   function debut(l, r, log, concept) {
     var s = S(l), g = s.group, rr = seeded(l.id + ':dbt' + yr(l)), q = U.clamp(fitPos(l, g) / 100 * 0.5 + (s.company ? s.company.rep / 100 : 0.5) * 0.3 + rr() * 0.3, 0, 1.1);
     g.concept = concept; g.fandom = Math.round(2000 + q * 40000); l.fame = (l.fame || 0) + g.fandom * 3;
+    if (E.IDOL990) E.IDOL990.recordFan(l, g.fandom, 'Ra mắt nhóm');
     g.albums.push({ age: l.age, title: 'Đĩa ra mắt', q: q });
     log(g.name + ' chính thức debut với concept ' + { bright: 'tươi sáng', dark: 'mạnh mẽ', ballad: 'giàu cảm xúc' }[concept] + '; bạn là ' + POS[g.position] + '. Fandom ban đầu khoảng ' + U.fmtNum(g.fandom) + ' người.' + (q >= 0.7 ? ' Màn ra mắt gây tiếng vang!' : ''), 'big');
     H.mem(l, 'Sân khấu debut cùng ' + g.name + '.', 5);
@@ -162,14 +184,16 @@
     if (l.age === g.debutAge || g.yearAt === l.age) return; // mỗi năm một đợt quảng bá, không xử lý hai lần
     g.yearAt = l.age;
     var rr = seeded(l.id + ':idol' + l.age), q = U.clamp(fitPos(l, g) / 100 * 0.45 + Math.min(1, g.fandom / 2e5) * 0.3 + rr() * 0.35, 0, 1.2);
-    g.fandom = Math.round(g.fandom * (1 + q * 0.8) + q * 20000); l.fame = (l.fame || 0) + Math.round(g.fandom * 0.5);
+    var oldFans = g.fandom || 0;
+    g.fandom = Math.round(oldFans * (1 + q * 0.8) + q * 20000); l.fame = (l.fame || 0) + Math.round(g.fandom * 0.5);
+    if (E.IDOL990) E.IDOL990.recordFan(l, g.fandom - oldFans, 'Quảng bá sản phẩm mới của nhóm');
     var revenue = V(l, g.fandom / 100), share = s.company ? s.company.split : 0.25, mine = revenue * share / Math.max(1, g.members.length + 1);
     if (s.debt > 0) { var pay = Math.min(s.debt, mine); s.debt -= pay; mine -= pay; }
     var key = 'idol155:' + l.age; s.paid = s.paid || {}; if (!s.paid[key] && mine > 0) { s.paid[key] = 1; H.cash(l, mine, 'Thu nhập quảng bá cùng ' + g.name); }
     var win = q >= 0.75; if (win) g.wins++;
     var extra = l.age - g.debutAge >= 3 && g.fandom >= 3e5 ? ' Nhóm lưu diễn quốc tế qua nhiều thành phố.' : g.fandom >= 1e5 ? ' Nhóm tổ chức concert và fan meeting.' : '';
     g.albums.push({ age: l.age, title: 'Đĩa thứ ' + (g.albums.length + 1), q: q });
-    log(g.name + ' quảng bá đĩa mới: fandom ' + U.fmtNum(g.fandom) + ' người' + (win ? ', giành cúp chương trình âm nhạc' : '') + '. Phần của bạn sau chia doanh thu: ' + mo(l, Math.max(0, mine)) + (s.debt > 0 ? ' (còn trừ dần chi phí đào tạo ' + mo(l, s.debt) + ')' : '') + '.' + extra, win ? 'good' : 'neutral');
+    log(g.name + ' quảng bá đĩa mới: fandom tăng ' + U.fmtNum(g.fandom - oldFans) + ' nhờ sản phẩm mới, hiện ' + U.fmtNum(g.fandom) + ' người' + (win ? ', giành cúp chương trình âm nhạc' : '') + '. Phần của bạn sau chia doanh thu: ' + mo(l, Math.max(0, mine)) + (s.debt > 0 ? ' (còn trừ dần chi phí đào tạo ' + mo(l, s.debt) + ')' : '') + '.' + extra, win ? 'good' : 'neutral');
     if (g.fandom >= 1e5) SH.S(l).invites.rmkr = { until: yr(l) + 1, why: 'thần tượng nổi tiếng' };
   }
 
@@ -212,7 +236,8 @@
   E.HOOKS.year.push(function (l, r, log) {
     if (!l.alive || !l.flags.idol155) return; var s = S(l), a = agency(l);
     if (s.yearAt === l.age) return; s.yearAt = l.age;
-    if (a && a.status === 'debut' && s.stage !== 'debut' && !s.group) { s.stage = 'debut'; s.peers = s.peers || []; var rr = seeded(l.id + ':g139'); s.group = { name: pick(rr, GROUPS), members: [], position: lv(l, 'dance') >= lv(l, 'sing') ? 'dance' : 'vocal', debutAge: l.age, fandom: 5000, albums: [], wins: 0 }; }
+    if (a && a.status === 'debut' && s.stage !== 'debut' && !s.group) { formGroup(l, r, log, 'agency', true); }
+    if (s.group) repairGroup(l);
     if (s.stage === 'debut') return idolYear(l, r, log);
     if (!trainee(l)) return;
     if (s.stage === 'junior') { s.debt += l.base * 0.05; a.years = (a.years || 0) + 1; }
@@ -225,12 +250,12 @@
       return;
     }
     var rk = ranking(l), yrs = l.age - (s.startAge || l.age);
-    if (s.stage === 'trainee' && a.status === 'trainee' && yrs >= 2 && rk.rank <= 5 && seeded(l.id + ':form' + l.age)() < 0.45) { s.manual = true; formGroup(l, r, log, 'agency', true); log(s.company.name + ' thành lập nhóm mới và chọn bạn vào đội hình!', 'big'); }
+    if (s.stage === 'trainee' && a.status === 'trainee' && yrs >= 2 && rk.rank <= 5 && (!a.project139 || yr(l) >= a.project139.year) && seeded(l.id + ':form' + l.age)() < 0.45) { s.manual = true; formGroup(l, r, log, 'agency', true); log((s.company && s.company.name || a.name) + ' thành lập nhóm mới và chọn bạn vào đội hình!', 'big'); }
   });
   // life139 chuyển trạng thái → đồng bộ
   E.HOOKS.year.push(function (l) { var s = l.flags.idol155, a = agency(l); if (s && s.stage === 'trainee' && a && a.status === 'left') { s.stage = 'left'; } });
   if (E.profile) { var profile = E.profile; E.profile = function (l) { var p = profile.apply(this, arguments), s = l.flags && l.flags.idol155; if (s && p && p.jobInfo) { if (s.group) p.jobInfo.push('Thành viên ' + s.group.name + ' (' + (POS[s.group.position] || 'thành viên') + ') · fandom ' + U.fmtNum(s.group.fandom || 0)); else if (s.stage === 'junior' || s.stage === 'trainee') p.jobInfo.push('Thực tập sinh ' + (s.company ? s.company.name : '') + ' · hạng ' + (s.rank || '?')); } return p; }; }
   var convert = E.abroadConvert; E.abroadConvert = function (l, f) { var out = convert.apply(this, arguments), s = l.flags && l.flags.idol155; if (s && s.debt) s.debt *= f; return out; };
 
-  E.IDOL155 = { S: S, posFit: posFit, potential: potential, scoutable: scoutable, scoutChance: scoutChance, audition: audition, parents: parents, sign: sign, ranking: ranking, train: train, formGroup: formGroup, debut: debut, idolYear: idolYear, myScore: myScore, POS: POS, trainee: trainee };
+  E.IDOL155 = { S: S, posFit: posFit, potential: potential, scoutable: scoutable, scoutChance: scoutChance, audition: audition, parents: parents, sign: sign, ranking: ranking, train: train, formGroup: formGroup, repairGroup: repairGroup, debut: debut, idolYear: idolYear, myScore: myScore, POS: POS, trainee: trainee };
 })(globalThis.G);

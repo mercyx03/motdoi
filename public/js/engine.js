@@ -425,14 +425,20 @@
     life.place = life.urban ? old.city : U.pick(r, VN.RURAL_DESC[old.region]);
     life.wealthIdx = old.wealth;
     life.gdp = VN.STATS.gdpPPP * old.wealth;
-    life.religion = U.wkey(r, VN.RELIGION[eth.rel]);
+    // Dùng địa bàn cũ khi chơi theo bản đồ 34 tỉnh để văn hóa Tây Ninh không bị hòa vào Long An.
+    life.religion = U.wkey(r, old.name === 'Tây Ninh' && eth.rel === 'kinh'
+      ? 'Cao Đài:45,Không theo tôn giáo (thờ cúng tổ tiên):39,Phật giáo:8,Công giáo:5,Tin Lành:2,Khác:1'
+      : VN.RELIGION[eth.rel]);
     life.e0nat = VN.STATS.e0;
     life.e0 = VN.STATS.e0 + (old.wealth - 1) * 2.5 + eth.econ * 1.2 + (life.urban ? 0.6 : -0.3);
     life.u5 = VN.STATS.u5 * (1 + Math.max(0, -eth.econ) * 0.8) * (old.wealth < 0.7 ? 1.25 : 1);
     var s = 1.6 * Math.log(old.wealth) + (life.urban ? 0.5 : -0.25) + eth.econ * 0.6;
     life.fam = { q: U.clamp(Math.round(3 + s + U.normal(r) * 1.0), 1, 5) };
     var ht = VN.HOUSE[eth.house] || VN.HOUSE.kinh;
-    life.houseType = life.urban && eth.house === 'kinh' ? U.pick(r, ['nhà ống', 'căn hộ chung cư', 'nhà trong hẻm']) : U.pick(r, ht);
+    var apartmentCities = ['Hà Nội', 'TP. Hồ Chí Minh', 'Đà Nẵng', 'Hải Phòng', 'Bình Dương', 'Đồng Nai'];
+    life.houseType = life.urban && eth.house === 'kinh'
+      ? U.pick(r, life.birthYear >= 1960 && apartmentCities.indexOf(old.name) >= 0 ? ['nhà ống', 'nhà ống', 'căn hộ chung cư', 'nhà trong hẻm'] : ['nhà ống', 'nhà mái bằng', 'nhà trong hẻm'])
+      : U.pick(r, ht);
     life.tfr = eth.id === 0 ? 1.9 : eth.style === 'hmong' ? 3.2 : 2.4;
     life.pool = 'vn';
   }

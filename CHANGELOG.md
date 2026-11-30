@@ -1,3 +1,12 @@
+## 9.12.0 — Bối cảnh địa phương và sự nghiệp ca sĩ (đã đóng gói, chờ chủ dự án phát hành)
+
+- Tây Ninh cũ có trọng số gia đình theo đạo Cao Đài riêng; nhà ở đô thị chọn theo địa bàn và thời kỳ, tránh căn hộ chung cư tại Tây Ninh.
+- Thực tập sinh có thể chọn dự án debut hư cấu, xem năm dự kiến, quy mô nhóm và học phí đào tạo ước tính. Suất debut vẫn phụ thuộc đánh giá.
+- Tạo đủ thành viên khi debut nhóm và bổ sung đội hình cho bản lưu cũ có nhóm chỉ gồm nhân vật người chơi.
+- Fan nhóm và solo được theo dõi riêng, ghi nguyên nhân tăng giảm; độ nổi tiếng cá nhân giảm nhẹ hơn khi ít hoạt động.
+- Lưu đỉnh hạng, số tuần, cúp âm nhạc theo quốc gia và thời kỳ; nghệ sĩ Hàn có Melon, RAK/PAK, cúp Inkigayo và các chương trình tuần. Bảng quốc tế tác động chỉ số nổi tiếng quốc tế.
+- Kiểm tra chuyên đề, smoke, tương thích bản lưu, an toàn bản lưu và bản dựng Cloudflare.
+
 ## 9.11.9 — Từ phòng tập đến sân khấu lễ hội
 
 - Kỳ đánh giá tính cả rap và coi trọng kỹ năng sở trường. Các bạn tập cùng tiến bộ chậm dần khi đã giỏi. Thứ hạng của những lứa thực tập sinh trong bản lưu cũ cũng được cân bằng lại.

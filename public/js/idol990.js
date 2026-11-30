@@ -15,18 +15,18 @@
   function mo(l, v) { return H.money(l, v); }
   function lv(l, k) { return L.skill(l, k).level || 0; }
   function idol(l) { return l.flags.idol155 || null; }
-  function grp(l) { var s = idol(l), g = s && s.group; return g && !g.disbanded && s.stage === 'debut' ? g : null; }
+  function grp(l) { var s = idol(l), g = s && s.group; return g && !g.disbanded && s.stage === 'debut' ? I.repairGroup(l) : null; }
   function agency(l) { return L.state(l).agency; }
   function free(l) { return l.alive && !(l.jailUntil != null && l.age < l.jailUntil) && !(l.abroad && l.abroad.trapped) && !(l.flags.military && l.age < l.flags.military); }
   function st(l) {
     var s = l.flags.idol990; if (!s || typeof s !== 'object') s = l.flags.idol990 = { v: 1 };
-    s.awards = s.awards || []; s.noms = s.noms || []; s.hits = s.hits || []; s.issues = s.issues || []; s.cons = s.cons || []; s.first = s.first || {}; s.intl = s.intl || 0; s.hist = s.hist || [];
+    s.awards = s.awards || []; s.noms = s.noms || []; s.hits = s.hits || []; s.issues = s.issues || []; s.cons = s.cons || []; s.first = s.first || {}; s.intl = s.intl || 0; s.hist = s.hist || []; s.fanLedger = s.fanLedger || [];
     s.img = s.img || { warm: 50, pro: 50, trust: 60, scandal: 0 }; return s;
   }
   function peek(l) { return l.flags.idol990 || {}; }
   function code(l) { var a = agency(l), g = grp(l); return (g && a && a.code) || H.resCode(l); }
   function ind(l) { return D.industry(code(l)); }
-  function fans(l) { var g = grp(l); return g ? (g.fandom || 0) : Math.max(0, (l.fame || 0) / 12); }
+  function fans(l) { var g = grp(l), solo = l.flags.idol987; return g ? (g.fandom || 0) : solo && solo.fans != null ? solo.fans : Math.max(0, (l.fame || 0) / 12); }
   function jobSinger(l) { return !!(l.job && E.resolveJob && /^ca_si$/.test(E.resolveJob(l.job.id))); }
   function performer(l) { var p = l.flags.idol987; return !!(grp(l) || jobSinger(l) || p && (p.albums || []).length); }
   function pop(l) { return P.popularity(l); }
@@ -37,7 +37,8 @@
     var m = img(l); ['warm', 'pro', 'trust', 'scandal'].forEach(function (k) { if (d[k]) m[k] = Math.round(U.clamp(m[k] + d[k], 0, 100)); });
     var s = st(l); if (why) { s.imgLog = s.imgLog || []; s.imgLog.push({ y: yr(l), t: why }); if (s.imgLog.length > 12) s.imgLog.shift(); }
   }
-  function fameMul(l, f) { if (!f) return; l.fame = Math.max(0, Math.round((l.fame || 0) * (1 + f))); var g = grp(l); if (g && f) g.fandom = Math.max(0, Math.round((g.fandom || 0) * (1 + f * 0.8))); }
+  function recordFan(l, delta, why) { if (!delta) return; var ledger = st(l).fanLedger; ledger.push({ y: yr(l), delta: Math.round(delta), why: why }); if (ledger.length > 30) ledger.shift(); }
+  function fameMul(l, f, why) { if (!f) return; var before = fans(l), g = grp(l), solo = l.flags.idol987; l.fame = Math.max(0, Math.round((l.fame || 0) * (1 + f))); if (g) g.fandom = Math.max(0, Math.round((g.fandom || 0) * (1 + f * 0.8))); else if (solo && solo.fans != null) solo.fans = Math.max(0, Math.round(solo.fans * (1 + f * 0.8))); recordFan(l, fans(l) - before, why || 'Sự chú ý của công chúng thay đổi'); }
   function imgYear(l) { var m = img(l); m.scandal = Math.max(0, m.scandal - 12); m.warm += m.warm > 50 ? -1 : m.warm < 50 ? 1 : 0; m.trust += m.scandal < 20 ? 1 : 0; }
   // ------------------------------------------------------------------ sản phẩm trong năm
   function release(l) {
@@ -46,6 +47,35 @@
     if (a && a.age === l.age) return { q: a.q, kind: 'group' };
     return null;
   }
+  // Mỗi lần phát hành có đỉnh xếp hạng và số tuần riêng; bảng chỉ xuất hiện sau năm hoạt động.
+  function chartNames(code, year) {
+    var local = code === 'KR' && year >= 2004 ? 'Melon' : code === 'JP' && year >= 1968 ? 'Oricon' : code === 'US' && year >= 1958 ? 'Billboard Hot 100' : code === 'GB' && year >= 1952 ? 'UK Singles Chart' : code === 'CN' && year >= 2013 ? 'QQ Music' : null;
+    var streamFrom = { KR: 2021, JP: 2016, VN: 2018, US: 2011, GB: 2009, FR: 2010, DE: 2012, BR: 2014, MX: 2013, IN: 2019 };
+    var country = { KR: 'Hàn Quốc', JP: 'Nhật Bản', VN: 'Việt Nam', US: 'Hoa Kỳ', GB: 'Anh', FR: 'Pháp', DE: 'Đức', BR: 'Brazil', MX: 'Mexico', IN: 'Ấn Độ' };
+    return { local: local, stream: streamFrom[code] && year >= streamFrom[code] ? 'Spotify ' + country[code] : null };
+  }
+  function chartRank(score) { return score >= .88 ? 1 : score >= .77 ? 3 : score >= .66 ? 10 : score >= .55 ? 25 : score >= .44 ? 50 : score >= .34 ? 100 : null; }
+  function chartsYear(l, rr, log) {
+    var rel = release(l), s = st(l), year = yr(l); if (!rel || s.chartAt === l.age || !performer(l)) return null; s.chartAt = l.age;
+    var c = code(l), names = chartNames(c, year), score = U.clamp(rel.q * .72 + pop(l) / 100 * .17 + rr() * .11, 0, 1.2), rank = chartRank(score), weeks = rank ? Math.max(1, Math.round((score - .25) * 9)) : 0;
+    var local = names.local && rank ? { name: names.local, rank: rank, weeks: weeks } : null;
+    var stream = names.stream && rank ? { name: names.stream, rank: Math.min(100, rank + (rr() < .5 ? 0 : 5)), weeks: weeks } : null;
+    var globalScore = score * .76 + Math.min(.16, (s.intl || 0) / 100) + Math.min(.08, fans(l) / 2e7), globalRank = year >= 2017 ? chartRank(globalScore) : null;
+    var global = globalRank ? { name: 'Spotify Global', rank: globalRank, weeks: Math.max(1, Math.round(weeks * .6)) } : null;
+    var apple = year >= 2015 && globalScore >= .55 ? { name: 'Apple Music toàn cầu', rank: chartRank(globalScore - .04) || 100, weeks: Math.max(1, Math.round(weeks * .5)) } : null;
+    var billboard = c !== 'US' && year >= 1958 && globalScore >= .77 ? { name: 'Billboard Hot 100', rank: chartRank(globalScore - .06) || 100, weeks: Math.max(1, Math.round(weeks * .5)) } : null;
+    var crown = c === 'KR' && local && local.rank === 1 ? score >= .99 ? 'PAK' : score >= .94 ? 'RAK' : null : null;
+    var shows = c === 'KR' && score >= .74 ? [{name:'Inkigayo',from:1998},{name:'Music Bank',from:1998},{name:'M Countdown',from:2004},{name:'Show Champion',from:2012}].filter(function(x){return year>=x.from;}).slice(0, Math.min(4, Math.max(1, Math.floor((score - .66) * 9)))).map(function(x){return { name:x.name, wins:1 };}) : [];
+    var entry = { year: year, age: l.age, kind: rel.kind, quality: Math.round(rel.q * 100), domestic: [local, stream].filter(Boolean), international: [global, apple, billboard].filter(Boolean), crown: crown, shows: shows };
+    s.charts = s.charts || []; s.charts.push(entry); if (s.charts.length > 30) s.charts.shift();
+    s.domFame = Math.round(U.clamp((s.domFame || 0) + (rank ? (101 - rank) / 18 : 1), 0, 100));
+    if (entry.international.length) s.intl = Math.round(U.clamp((s.intl || 0) + entry.international.reduce(function(n,x){return n + (101 - x.rank) / 30;},0), 0, 100));
+    var parts = entry.domestic.concat(entry.international).map(function(x){return x.name + ' hạng ' + x.rank + ' (' + x.weeks + ' tuần)';});
+    log('Thành tích ca khúc: ' + (parts.length ? parts.join('; ') : 'chưa vào bảng xếp hạng') + (crown ? '; ' + crown + ' trên các bảng nhạc Hàn' : '') + (shows.length ? '; ' + shows.length + ' cúp tuần: ' + shows.map(function(x){return x.name;}).join(', ') : '') + '. Độ nổi tiếng trong nước ' + s.domFame + '/100, quốc tế ' + s.intl + '/100.', parts.length ? 'good' : 'neutral');
+    return entry;
+  }
+  X.menu('charts990','Bảng xếp hạng và cúp âm nhạc',function(l){return performer(l)?true:'Dành cho ca sĩ đã hoạt động';},function(l){var s=peek(l),rows=s.charts||[];return 'Độ nổi tiếng trong nước '+(s.domFame||0)+'/100 · quốc tế '+(s.intl||0)+'/100 · fan '+U.fmtNum(Math.round(fans(l)))+'. Mỗi đợt phát hành được ghi đỉnh hạng, số tuần và cúp; kết quả tùy chất lượng, độ nổi tiếng và thời kỳ.'+(rows.length?'\n'+rows.slice(-6).reverse().map(function(h){return h.year+': '+h.domestic.concat(h.international).map(function(x){return x.name+' #'+x.rank+' ('+x.weeks+' tuần)';}).join(', ')+(h.crown?' · '+h.crown:'')+(h.shows.length?' · '+h.shows.map(function(x){return x.name;}).join(', '):'');}).join('\n'):'\nChưa có sản phẩm được ghi xếp hạng.');},function(){return [];},16,'Sự nghiệp giải trí');
+  X.menu('fans990','Biến động người hâm mộ',function(l){return performer(l)?true:'Dành cho ca sĩ đã hoạt động';},function(l){var s=peek(l),records=(s.fanLedger||[]).slice(-12).reverse();return 'Người hâm mộ hiện tại: '+U.fmtNum(Math.round(fans(l)))+'. Lượt tăng giảm được lưu cùng nguyên nhân; nhóm và solo có lượng fan riêng.'+(records.length?'\n'+records.map(function(x){return x.y+': '+(x.delta>0?'+':'')+U.fmtNum(x.delta)+' · '+x.why;}).join('\n'):'\nChưa có biến động được ghi.');},function(){return [];},16,'Sự nghiệp giải trí');
   function skillTop(l) { return Math.max(lv(l, 'sing'), lv(l, 'rap'), lv(l, 'dance')); }
   // ------------------------------------------------------------------ giải thưởng
   function formOf(l, rel, rr) { var m = img(l); return U.clamp(0.35 * pop(l) / 100 + 0.35 * (rel ? rel.q : 0.25) + 0.15 * skillTop(l) / 100 + 0.15 * rr() + (m.warm - 50) / 400 - m.scandal / 400, 0, 1.3); }
@@ -79,7 +109,7 @@
     }
     dom.forEach(function (a) { put(a, false); }); intl.forEach(function (a) { put(a, true); });
     if (!wins.length && !noms.length) return null;
-    if (wins.length) { var gain = wins.length * 0.015 + grand * 0.04; fameMul(l, gain); fxImg(l, { warm: 2, pro: 2, trust: 1 }); H.fx(l, { hap: Math.min(10, 3 + wins.length * 2 + grand * 3) }); if (l.flags.idol987) l.flags.idol987.pop = Math.min(100, (l.flags.idol987.pop || pop(l)) + Math.min(8, wins.length + grand * 2)); }
+    if (wins.length) { var gain = wins.length * 0.015 + grand * 0.04; fameMul(l, gain, 'Nhận giải thưởng âm nhạc'); fxImg(l, { warm: 2, pro: 2, trust: 1 }); H.fx(l, { hap: Math.min(10, 3 + wins.length * 2 + grand * 3) }); if (l.flags.idol987) l.flags.idol987.pop = Math.min(100, (l.flags.idol987.pop || pop(l)) + Math.min(8, wins.length + grand * 2)); }
     var txt = (wins.length ? 'Mùa trao giải ' + y + ': bạn nhận ' + wins.slice(0, 5).join('; ') + (wins.length > 5 ? ' và ' + (wins.length - 5) + ' giải khác' : '') + '.' : '') + (noms.length ? (wins.length ? ' ' : 'Mùa trao giải ' + y + ': ') + 'Bạn có tên trong đề cử của ' + noms.slice(0, 4).join(', ') + ' nhưng chưa nhận giải.' : '');
     log(txt + (s.awards.length && grand && !s.first.grand ? ' Đây là giải thưởng lớn đầu tiên trong sự nghiệp của bạn.' : ''), grand || intlWin ? 'big' : wins.length ? 'good' : 'neutral');
     if (grand && !s.first.grand) { s.first.grand = y; H.mem(l, 'Đêm đầu tiên được gọi tên cho giải thưởng lớn.', 7); }
@@ -240,7 +270,7 @@
     if (score >= 0.88) kind = 'quocdan'; else if (score >= 0.7) kind = /^(web|short|ai|immersive)$/.test(e.id) ? 'viral' : 'phu'; else if (score >= 0.52) kind = 'cong_dong'; else if (score < 0.3) kind = 'chim';
     if (!kind) { log('Sản phẩm mới được đón nhận ở mức vừa phải qua ' + e.reach + '.', 'neutral'); return { kind: 'vua', score: score }; }
     var T = { quocdan: ['Ca khúc phủ sóng toàn quốc: từ người trẻ đến người lớn tuổi đều nghe qua ' + e.reach + '.', 0.2, 10, 'good'], viral: ['Ca khúc lan truyền mạnh qua ' + e.reach + ', nhiều người làm lại và chia sẻ.', 0.12, 6, 'good'], phu: ['Ca khúc được phát nhiều trên ' + e.reach + ' và đạt độ phủ rộng.', 0.08, 4, 'good'], cong_dong: ['Ca khúc được cộng đồng yêu nhạc nghe nhiều nhưng chưa vượt ra đại chúng.', 0.03, 2, 'neutral'], chim: ['Ca khúc không tạo được tiếng vang dù được quảng bá qua ' + e.reach + '.', -0.03, -3, 'bad'] }[kind];
-    fameMul(l, T[1]); if (l.flags.idol987) l.flags.idol987.pop = Math.round(U.clamp((l.flags.idol987.pop || pop(l)) + T[2], 0, 100));
+    fameMul(l, T[1], 'Độ phủ của ca khúc mới'); if (l.flags.idol987) l.flags.idol987.pop = Math.round(U.clamp((l.flags.idol987.pop || pop(l)) + T[2], 0, 100));
     s.hits.push({ y: yr(l), age: l.age, kind: kind, q: rel.q, promo: pr, score: Math.round(score * 100) });
     log(T[0] + (pr === 'challenge' && fit > 1 ? ' Thử thách nhảy phát huy tác dụng.' : pr === 'tv' && fit < 1 ? ' Quảng bá truyền hình ít hiệu quả với cách khán giả nghe nhạc thời nay.' : ''), T[3] === 'good' && T[1] >= 0.12 ? 'big' : T[3]);
     if (kind === 'quocdan' || kind === 'viral') H.mem(l, 'Ngày bài hát của mình bỗng có mặt ở khắp nơi.', 7);
@@ -248,7 +278,7 @@
   }
   function sleeperYear(l, rr, log) {
     var s = st(l); if (!s.hits.length || s.sleeper === l.age) return; var old = s.hits.filter(function (h) { return l.age - h.age >= 2 && h.q >= 0.5 && !h.again; });
-    if (!old.length || rr() > 0.05 || !/^(web|short|ai|immersive)$/.test(D.era(yr(l)).id)) return; var h = old[Math.floor(rr() * old.length)]; h.again = l.age; s.sleeper = l.age; fameMul(l, 0.05);
+    if (!old.length || rr() > 0.05 || !/^(web|short|ai|immersive)$/.test(D.era(yr(l)).id)) return; var h = old[Math.floor(rr() * old.length)]; h.again = l.age; s.sleeper = l.age; fameMul(l, 0.05, 'Ca khúc cũ lan truyền trở lại');
     log('Một đoạn video cũ bất ngờ đưa ca khúc năm ' + h.y + ' của bạn trở lại bảng xếp hạng.', 'good');
   }
   // ------------------------------------------------------------------ menu quản lý nhóm
@@ -295,9 +325,9 @@
     if (!l.alive) return; var s0 = l.flags.idol990, g = grp(l); if (!s0 && !g && !(performer(l) && pop(l) >= 25)) return;
     var s = st(l); if (s.yearAt === l.age) return; s.yearAt = l.age; var rr = seeded(l.id + ':year990:' + l.age);
     imgYear(l); if (g) { mems(l, g); contractYear(l, rr, log); issuesYear(l, rr, log); }
-    reachYear(l, rr, log); sleeperYear(l, rr, log); awardsYear(l, rr, log);
+    reachYear(l, rr, log); chartsYear(l, rr, log); sleeperYear(l, rr, log); awardsYear(l, rr, log);
   });
-  if (E.profile) { var profile = E.profile; E.profile = function (l) { var p = profile.apply(this, arguments), s = l.flags && l.flags.idol990; if (p && p.jobInfo && s) { var g = grp(l), c = g && contract(l); if (c) p.jobInfo.push('Hợp đồng nhóm đến ' + (l.birthYear + c.until)); if (s.awards && s.awards.length) p.jobInfo.push('Giải thưởng: ' + s.awards.length + (s.first && s.first.grand ? ' (có giải lớn)' : '')); if (s.hits && s.hits.length) p.jobInfo.push('Ca khúc được đại chúng biết đến: ' + s.hits.filter(function (h) { return h.kind !== 'chim' && h.kind !== 'cong_dong'; }).length); var ex = idol(l) && idol(l).exGroup990; if (ex) p.jobInfo.push('Từng là thành viên ' + ex.name); } return p; }; }
+  if (E.profile) { var profile = E.profile; E.profile = function (l) { var p = profile.apply(this, arguments), s = l.flags && l.flags.idol990; if (p && p.jobInfo && s) { var g = grp(l), c = g && contract(l); if (c) p.jobInfo.push('Hợp đồng nhóm đến ' + (l.birthYear + c.until)); if (s.awards && s.awards.length) p.jobInfo.push('Giải thưởng: ' + s.awards.length + (s.first && s.first.grand ? ' (có giải lớn)' : '')); if (s.hits && s.hits.length) p.jobInfo.push('Ca khúc được đại chúng biết đến: ' + s.hits.filter(function (h) { return h.kind !== 'chim' && h.kind !== 'cong_dong'; }).length); if (s.charts && s.charts.length) p.jobInfo.push('Nổi tiếng ca nhạc: trong nước ' + (s.domFame || 0) + '/100 · quốc tế ' + (s.intl || 0) + '/100'); var ex = idol(l) && idol(l).exGroup990; if (ex) p.jobInfo.push('Từng là thành viên ' + ex.name); } return p; }; }
   var convert = E.abroadConvert; if (convert) E.abroadConvert = function (l, f) { var out = convert.apply(this, arguments), s = l.flags && l.flags.idol990; if (s) (s.cons || []).forEach(function (c) { if (c.cost) c.cost *= f; if (c.deposit) c.deposit *= f; }); return out; };
   if (E.addAchievements) E.addAchievements([
     ['sb_award990', '🏆', 'Được gọi tên', 'Nhận giải thưởng âm nhạc đầu tiên', function (l) { var s = l.flags.idol990; return !!(s && (s.awards || []).length); }],
@@ -308,5 +338,5 @@
     ['sb_leader990', '🧭', 'Người giữ lửa', 'Giúp nhóm vượt qua một biến cố khi làm trưởng nhóm', function (l) { var s = l.flags.idol990; return !!(s && s.first && s.first.resolved); }],
     ['sb_viral990', '📈', 'Phủ sóng', 'Có ca khúc phủ sóng hoặc lan truyền mạnh', function (l) { var s = l.flags.idol990; return !!(s && (s.hits || []).some(function (h) { return h.kind === 'quocdan' || h.kind === 'viral'; })); }]
   ]);
-  E.IDOL990 = { S: st, peek: peek, img: img, fxImg: fxImg, fameMul: fameMul, grp: grp, code: code, ind: ind, fans: fans, pop: pop, performer: performer, release: release, awardsYear: awardsYear, rollAward: rollAward, formOf: formOf, mems: mems, member: member, isLeader: isLeader, leaderNpc: leaderNpc, contract: contract, contractRows: contractRows, doContract: doContract, issuesYear: issuesYear, issueRows: issueRows, issueText: issueText, stageOf: stageOf, newIssue: newIssue, reachYear: reachYear, PROMO: PROMO, eraFit: eraFit, note: note, free: free, yr: yr, KINDS: KINDS, imgYear: imgYear, find: find, contractYear: contractYear };
+  E.IDOL990 = { S: st, peek: peek, img: img, fxImg: fxImg, fameMul: fameMul, recordFan: recordFan, grp: grp, code: code, ind: ind, fans: fans, pop: pop, performer: performer, release: release, chartsYear: chartsYear, awardsYear: awardsYear, rollAward: rollAward, formOf: formOf, mems: mems, member: member, isLeader: isLeader, leaderNpc: leaderNpc, contract: contract, contractRows: contractRows, doContract: doContract, issuesYear: issuesYear, issueRows: issueRows, issueText: issueText, stageOf: stageOf, newIssue: newIssue, reachYear: reachYear, PROMO: PROMO, eraFit: eraFit, note: note, free: free, yr: yr, KINDS: KINDS, imgYear: imgYear, find: find, contractYear: contractYear };
 })(globalThis.G);
