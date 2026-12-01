@@ -25,7 +25,7 @@ const server = spawn(process.execPath, [path.join(root, 'tools/serve.js')], {
           return { first: first && first.innerText, overflow: document.documentElement.scrollWidth > innerWidth + 1,
             embedded: !!document.querySelector('#updateHistoryData') };
         });
-        assert(state.embedded && /9\.12\.1/.test(state.first) && /chưa phát hành/.test(state.first), 'new packaged note first at ' + width);
+        assert(state.embedded && /9\.12\.1/.test(state.first) && /Đã phát hành/.test(state.first) && !/chưa phát hành/.test(state.first), 'released note first at ' + width);
         assert(!state.overflow, 'no horizontal overflow at ' + width);
         await p.eval(() => { const q = document.querySelector('#updateSearch'); q.value = 'con rieng'; q.dispatchEvent(new Event('input', { bubbles: true })); });
         await sleep(100);

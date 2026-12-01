@@ -3,11 +3,15 @@
     "id": "family-choices-9121",
     "version": "9.12.1",
     "publishedAt": "2026-12-01T07:32:08+07:00",
-    "releaseStatus": "packaged",
+    "releaseStatus": "released",
     "releasedAt": null,
     "title": "Chuyện con cái và tình yêu có nhiều ngã rẽ hơn",
     "summary": "Có thể đối diện một thai kỳ ngoài dự kiến ngay khi đang yêu hoặc vừa kết hôn; những lựa chọn về con riêng và trách nhiệm nuôi con tiếp tục ảnh hưởng các năm sau.",
-    "tags": ["Tính năng", "Cân bằng", "Sửa lỗi"],
+    "tags": [
+      "Tính năng",
+      "Cân bằng",
+      "Sửa lỗi"
+    ],
     "details": [
       "Tin có con ngoài dự kiến có thể đến khi đang hẹn hò hoặc đã kết hôn, kể cả trong năm đầu kết hôn. Khoảng cách sinh trong kế hoạch không khóa tình huống bất ngờ này.",
       "Người mang thai được chọn giữ thai và nói với người yêu, tạm giữ riêng, hoặc tìm tư vấn y tế khi quyết định không tiếp tục thai kỳ. Người còn lại có thể nhận trách nhiệm, từ chối chu cấp hoặc đề nghị phương án khác; quyết định về thai kỳ vẫn thuộc người mang thai.",
@@ -15,7 +19,8 @@
       "Người mới quen đôi khi có con riêng. Bạn có thể chấp nhận, xin thêm thời gian hoặc dừng hẹn hò; nếu tiếp tục, quan hệ với con được xây dựng dần dần.",
       "Qua nhiều mối tình cũ, cơ hội bắt đầu một mối quan hệ mới giảm nhẹ. Hiệu ứng này không áp dụng khi nhân vật đã nổi tiếng.",
       "Sửa một lời kể về chuyện hàng xóm đôi khi bị thiếu nội dung."
-    ]
+    ],
+    "correctedAt": "2026-12-01T00:58:14.065Z"
   },
   {
     "id": "local-idol-context-9120",
