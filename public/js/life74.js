@@ -64,7 +64,7 @@
   E.HOOKS.year.unshift(function (l, r, log, a) {
     if (!l.alive || !l.indep) return;
     (l.kids || []).forEach(function (k) {
-      if (k.alive === false || k.custody !== 'other' && k.custody !== 'ex') return; var age = a - k.born; if (age < 0 || age >= 18) return;
+      if (k.alive === false || k.custody !== 'other' && k.custody !== 'ex' || k.support9121 && k.support9121.refused && !k.support9121.ordered) return; var age = a - k.born; if (age < 0 || age >= 18) return;
       var x = V(l, 48); H.cash(l, -x, 'Tiền chu cấp nuôi con ' + k.name);
       if (age === 0 || age % 5 === 0) log('Gửi tiền nuôi con ' + k.name + ' (' + age + ' tuổi) cho mẹ của bé, cuối tuần đến đón con đi chơi.', 'neutral');
     });

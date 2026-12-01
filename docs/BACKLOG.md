@@ -480,3 +480,7 @@ Còn regression toàn bộ mã cuối và theo dõi cân bằng suất debut tr�
 ### GĐ6 — 9.12.0
 
 Còn regression toàn bộ mã cuối; đối chiếu tần suất Cao Đài và nhà ở với dữ liệu từng địa bàn qua các thời kỳ, theo dõi cân bằng dự án debut, lượng fan và bảng xếp hạng qua nhiều đời chơi thật. Cần thử bản lưu người chơi có nhóm một thành viên trên thiết bị thật và xác minh binding REVIEWS_DB của Pages trước nghiệm thu Production.
+
+### GĐ6 — 9.12.1
+
+Còn regression toàn bộ mã cuối và theo dõi tần suất thai kỳ ngoài dự kiến, tranh chấp cấp dưỡng, người yêu có con riêng trên nhiều đời chơi; kiểm tra các nhánh này trên điện thoại/máy tính thật trước nghiệm thu Production.

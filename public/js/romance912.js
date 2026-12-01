@@ -11,7 +11,7 @@
   var E = G.E, H = E.H, U = G.U, X = E.UPDATE110, R = E.RELATIONS108;
   var V = 1;
   // Hằng số cân bằng (xác suất là tham số gameplay, không phải số liệu thực tế).
-  var BAL = { searchMax: 10, maxAge: 85, base: 0.5, gapFree: 6, gapStep: 0.025, looks: 1 / 250, social: 1 / 300, mood: 1 / 600, exStep: 0.02, exCap: 0.12,
+  var BAL = { searchMax: 10, maxAge: 85, base: 0.5, gapFree: 6, gapStep: 0.025, looks: 1 / 250, social: 1 / 300, mood: 1 / 600, exStep: 0.04, exCap: 0.2,
     streakStep: 0.08, streakCap: 0.24, min: 0.15, max: 0.88, resetGap: 1, reconnect: 0.15, endedKeep: 30 };
 
   function state(l) {
@@ -38,7 +38,8 @@
     var inc = l.base > 0 ? (l.income || 0) / l.base : 1; out.push(['money', U.clamp((inc - 1) * 0.05, -0.05, 0.1)]);
     out.push(['social', ((l.st && l.st.soc) - 50) * BAL.social]);
     out.push(['mood', ((l.st && l.st.hap) - 50) * BAL.mood]);
-    if (l.exes) out.push(['exes', -Math.min(BAL.exCap, l.exes * BAL.exStep)]);
+    // Người từng qua nhiều mối quan hệ khó bắt đầu lại hơn; danh tiếng lớn xóa hiệu ứng này.
+    if (l.exes > 2 && (l.fame || 0) < 1e5) out.push(['exes', -Math.min(BAL.exCap, (l.exes - 2) * BAL.exStep)]);
     if ((l.karma || 0) < -20) out.push(['karma', -0.08]);
     if (l.addict && (l.addict.alcohol || l.addict.drug || l.addict.gamble)) out.push(['addict', -0.1]);
     if (s.streak) out.push(['streak', Math.min(BAL.streakCap, s.streak * BAL.streakStep)]);

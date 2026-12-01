@@ -97,8 +97,12 @@ const pregnancy = E.DEC.co_bau_som.make(expecting, roll);
 assert(pregnancy.opts.some(o => o.k === 'cuoi' && /thu xếp điều kiện/.test(o.l)));
 choose(expecting, pregnancy, 'cuoi');
 assert.equal(expecting.partner.status, 'dating');
-assert.equal(expecting.kids.length, 1);
+assert.equal(expecting.kids.length, 0);
+assert(expecting.flags.pregnancy108);
 assert.equal(expecting.flags.marryWhenLegal, expecting.partner.name);
+expecting.age++;
+E.HOOKS.year.find(fn => String(fn).includes('pregnancy=l.flags.pregnancy108'))(expecting, roll, quiet);
+assert.equal(expecting.kids.length, 1);
 
 const royal = couple('TH', 2024, 25);
 royal.flags.royal = {c:'TH'};

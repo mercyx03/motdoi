@@ -45,6 +45,8 @@ const ret = life(5, 58); ret.retired = true; ok(!T('q91_retireplan').when(ret, 5
 const nojob = life(5, 30); nojob.job = null; ok(!T('q91_learn').when(nojob, 30) && !T('q91_colleague').when(nojob, 30), 'không có việc làm thì không có chuyện học thêm/đồng nghiệp');
 const kidless = life(5, 70); kidless.kids = []; ok(!T('q91_visitor').when(kidless, 70), 'không có con thì không có chuyện con cháu về thăm');
 const jail = life(5, 40); jail.jailUntil = 45; ok(!T('q91_neighbor').when(jail, 40), 'đang ở tù thì không có chuyện hàng xóm');
+const signedSeed = life(5, 40); signedSeed.rs = -2147483647;
+ok(!/undefined/.test(E.DEC.q91_neighbor.make(signedSeed, seq(1), {}).text), 'hạt giống âm vẫn tạo lời kể hàng xóm đầy đủ');
 // không có từ khóa kiểu rập khuôn trong nội dung
 const all = []; L9.ids.forEach(id => { const d = E.DEC[id].def; all.push(typeof d.text === 'function' ? d.text(life(5, 40), {}) : d.text); d.opts.forEach(o => all.push(String(typeof o.l === 'function' ? o.l(life(5, 40)) : o.l))); });
 ok(!/người nghèo|người giàu|dân tộc|đạo [A-Z]|xấu xí|người béo/i.test(all.join(' ')), 'nội dung không gán tính cách theo giàu nghèo/tôn giáo/ngoại hình');

@@ -170,7 +170,7 @@
 
   // ======================= TRƯỞNG THÀNH & TRUNG NIÊN =======================
   QT('q91_neighbor', { a0: 20, a1: 80, title: 'Chuyện với hàng xóm',
-    text: function (l) { return 'Nhà bên cạnh ' + ['hay bật nhạc to vào buổi tối', 'để đồ lấn sang lối đi chung', 'có cây rễ chui sang bên nhà bạn'][Math.floor((l.rs || 1) % 3)] + '. Ban đầu bạn nhịn, nhưng chuyện lặp lại khá nhiều lần.'; },
+    text: function (l) { var n = Number.isFinite(l.rs) ? Math.abs(Math.floor(l.rs)) % 3 : 1; return 'Nhà bên cạnh ' + ['hay bật nhạc to vào buổi tối', 'để đồ lấn sang lối đi chung', 'có cây rễ chui sang bên nhà bạn'][n] + '. Ban đầu bạn nhịn, nhưng chuyện lặp lại khá nhiều lần.'; },
     opts: [
       { k: 'talk', l: 'Gõ cửa nói chuyện thẳng thắn, ôn hòa', res: function (l, r) { return r() < 0.55 + st(l, 'soc') / 400 ? { t: 'Họ không để ý nên xin lỗi và sửa ngay. Hai bên còn hẹn nhau uống trà.', tone: 'good', fx: { soc: 2 }, tag: 'friendly', next: [1, 3] } : { t: 'Họ phật ý, nói chuyện nặng lời. Từ đó hai nhà tránh nhau.', tone: 'bad', fx: { hap: -2 }, stress: 3, tag: 'cold', next: [1, 3] }; } },
       { k: 'mediator', l: 'Nhờ tổ dân phố hoặc ban quản lý góp ý chung', res: function (l, r) { return r() < 0.6 ? { t: 'Ban quản lý nhắc chung nên không ai mất mặt. Mọi thứ dịu lại.', tone: 'neutral', tag: 'formal', next: [1, 3] } : { t: 'Chuyện kéo dài và hai nhà đều khó chịu.', tone: 'bad', stress: 2, tag: 'cold', next: [1, 3] }; } },
