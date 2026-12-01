@@ -484,3 +484,7 @@ Còn regression toàn bộ mã cuối; đối chiếu tần suất Cao Đài và
 ### GĐ6 — 9.12.1
 
 Còn regression toàn bộ mã cuối và theo dõi tần suất thai kỳ ngoài dự kiến, tranh chấp cấp dưỡng, người yêu có con riêng trên nhiều đời chơi; kiểm tra các nhánh này trên điện thoại/máy tính thật trước nghiệm thu Production.
+
+### GĐ6 — 9.12.2
+
+Còn regression toàn bộ mã cuối, thử gia phả Windsor qua nhiều thế hệ trên bản lưu người chơi thật và thiết bị thật, cùng đối chiếu mọi ngoại lệ tước hiệu/họ tên theo thời kỳ. Quy tắc Huân tước cho toàn bộ chắt nhánh phụ, tước mới khi kết hôn và cách đặt họ là kịch bản hư cấu của game, không coi là luật Anh. `tests/royal847.js` đang thất bại ở ca chọn môn học Edinburgh cả trên HEAD 9.12.1 trước thay đổi; cần sửa độc lập trước nghiệm thu toàn diện. Binding REVIEWS_DB Production chưa xác minh.

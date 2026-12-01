@@ -212,7 +212,8 @@
       var me = { id: id, name: k.name, sex: k.sex, by: l.birthYear + k.born, alive: k.alive !== false, titles: [], parent: m.removed ? null : m.id, role: 'grandchild', working: false, playerKid: true };
       if (k.adopted || k.adopt) { me.adopted920 = true; }
       var titled = !m.removed && (h.cc !== 'GB' || m.sex === 'M' || h.seat===m.id) && !me.adopted920;
-      if(k.royal920&&k.royal920.titled&&!m.removed&&!me.adopted920)titled=true;
+      if(h.cc==='GB'&&h.windsorScenario9122)titled=false; // Danh xưng được xét từ gia phả ở ROYAL858 sau khi thêm con.
+      if(k.royal920&&k.royal920.titled&&!m.removed&&!me.adopted920&&!(h.cc==='GB'&&h.windsorScenario9122))titled=true;
       if(h.cc==='MC'||h.cc==='ES')titled=false;
       if (titled) grant(me, 'prince', 'substantive', false, 'con của ' + m.name, me.by);
       if(E.ROYAL837)E.ROYAL837.child(l,h,m,me,k); h.members.push(me); k.royal920 = { cc: h.cc, id: id, titled: titled };
