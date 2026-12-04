@@ -10,7 +10,7 @@
   function stress(l, d) { if (l.mind) l.mind.stress = U.clamp(l.mind.stress + d, 0, 100); }
   function ch(r, p) { return r() < p; }
   function vnd(l) { return isVN(l) && l.cur === 'vnd' && !(l.abroad && l.abroad.perm); }
-  function V(l, tr) { return vnd(l) ? tr : tr / 90 * l.base; }
+  function V(l, tr) { return vnd(l) ? tr * ((l.flags && l.flags.eraK954) || 1) : tr / 90 * l.base; }
   function mo(l, v) { return H.money(l, v); }
   function free(l) { return l.alive && !(l.jailUntil != null && l.age < l.jailUntil) && !(l.abroad && l.abroad.trapped) && !(l.flags.military && l.age < l.flags.military); }
   function A(id, g, label, o) { var x = { id: id, g: g, l: label }; for (var k in o) x[k] = o[k]; E.ACT.push(x); }
@@ -64,7 +64,7 @@
   E.HOOKS.year.unshift(function (l, r, log, a) {
     if (!l.alive || !l.indep) return;
     (l.kids || []).forEach(function (k) {
-      if (k.alive === false || k.custody !== 'other' && k.custody !== 'ex') return; var age = a - k.born; if (age < 0 || age >= 18) return;
+      if (k.alive === false || k.custody !== 'other' && k.custody !== 'ex' || k.support9121 && k.support9121.refused && !k.support9121.ordered) return; var age = a - k.born; if (age < 0 || age >= 18) return;
       var x = V(l, 48); H.cash(l, -x, 'Tiền chu cấp nuôi con ' + k.name);
       if (age === 0 || age % 5 === 0) log('Gửi tiền nuôi con ' + k.name + ' (' + age + ' tuổi) cho mẹ của bé, cuối tuần đến đón con đi chơi.', 'neutral');
     });
